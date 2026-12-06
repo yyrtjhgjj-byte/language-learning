@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英語3分トレーナー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday habit tool: quick, friendly, no friction
+   IDEA a morning-exercise stamp card plus a studio on-air timer
+   PICTURE a large draining ring timer; a month card filled with red hanko stamps
+   COLOUR white ground, ink, studio blue band, hanko red accent, pale blue panels
+   TYPE M PLUS Rounded 1c 800 for display, Zen Kaku Gothic New for text
+   LAYOUT laptop: blue band with tabs, timer left and steps right, card and memo below; phone: title, timer, steps, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#14171d,#eef1f6);--mute:light-dark(#566070,#a3abb9);--blue:light-dark(#1b4dd6,#6b92ff);--band:light-dark(#1b4dd6,#102b7e);--red:light-dark(#e5372b,#ff5f52);--panel:light-dark(#eef3ff,#171d2a);--line:light-dark(#cfd9f0,#2b3447);--track:light-dark(#dfe7fb,#232c40)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;letter-spacing:-.01em;line-height:1.1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--band);color:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-top:22px}
+.top h1{font-size:clamp(26px,4vw,38px);font-weight:800;margin:0;flex:1 1 auto}
+.top p{margin:4px 0 0;font-size:14px;opacity:.85}
+.streak{display:flex;align-items:baseline;gap:6px}
+.streak b{font:800 clamp(34px,5vw,48px)/1 "M PLUS Rounded 1c",sans-serif}
+.streak span{font-size:14px}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:13px}
+.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:6px;padding:18px 0 0;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:13px 18px;border-radius:12px 12px 0 0;cursor:pointer;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding-top:28px;padding-bottom:64px}
+[hidden]{display:none!important}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.panel h2{font-size:22px;margin:0 0 12px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.clock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.clock b{font:800 clamp(52px,9vw,84px)/1 "M PLUS Rounded 1c",sans-serif;font-variant-numeric:tabular-nums}
+.clock span{color:var(--mute);font-size:15px;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.center{justify-content:center}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--blue)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.stampbtn{background:var(--red);border-color:var(--red);color:#fff;width:100%;font-size:18px;min-height:56px}
+.stampbtn.on{background:transparent;color:var(--red)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.num{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 17px/1 "M PLUS Rounded 1c",sans-serif}
+.steps p{margin:2px 0 8px}
+.check{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.small{font-size:13px;color:var(--mute)}
+.card{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.card .dow{text-align:center;font-size:13px;color:var(--mute)}
+.cell{aspect-ratio:1;border-radius:10px;border:1px dashed var(--line);background:var(--bg);position:relative;padding:0;min-height:0;display:block;font-weight:500}
+.cell .d{position:absolute;top:4px;left:6px;font-size:13px;color:var(--mute)}
+.cell.today{border:2px solid var(--blue)}
+.cell.future{opacity:.45;cursor:default}
+.cell svg{position:absolute;inset:12%;width:76%;height:76%}
+.cell.blank{border:0;background:transparent;cursor:default}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.monthbar h2{margin:0}
+.monthbar button{min-height:40px;padding:6px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font:800 26px/1.1 "M PLUS Rounded 1c",sans-serif;white-space:nowrap}
+.stats span{font-size:13px;color:var(--mute)}
+textarea,input,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:180px;resize:vertical}
+label.f{display:block;font-weight:700;font-size:14px;margin:0 0 4px}
+.prompts{display:grid;gap:20px}
+.pcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px}
+.pcard h3{font-size:22px;margin:0 0 6px}
+.pcard p{margin:0 0 12px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;max-height:340px;overflow:auto}
+.opts{display:grid;gap:10px;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.nw{white-space:nowrap}
+td button{min-height:36px;padding:4px 12px;font-size:14px}
+.empty{color:var(--mute);padding:20px 0}
+.log{display:grid;gap:12px;margin-top:12px}
+.entry{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.entry h3{font-size:18px;margin:0}
+.entry .memo{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--panel);border:1px solid var(--line);margin-right:6px;white-space:nowrap}
+.tag.red{color:var(--red);border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast[hidden]{display:none}
+.toast button{min-height:36px;padding:4px 12px;background:transparent;color:var(--bg);border-color:var(--bg)}
+.mt{margin-top:18px}
+@media(prefers-reduced-motion:no-preference){.ringfg{transition:stroke-dashoffset .3s linear}.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(1.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}}
+@media(max-width:860px){.grid,.pcard{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:280px}.meta{align-items:flex-start}nav button{padding:12px 13px}.entry{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div style="flex:1 1 260px">
+        <h1>英語3分トレーナー</h1>
+        <p>話す → wrap up → 言い直す。毎日これだけ。</p>
+      </div>
+      <div class="streak" title="連続で練習した日数"><b id="streakN">0</b><span>日連続</span></div>
+      <div class="meta"><span id="sync">読み込み中…</span><button class="ghost" id="install" hidden>アプリとしてインストール</button></div>
+    </div>
+    <nav role="tablist" aria-label="画面">
+      <button role="tab" data-v="today" aria-selected="true">今日</button>
+      <button role="tab" data-v="prompts" aria-selected="false">プロンプト</button>
+      <button role="tab" data-v="phrases" aria-selected="false">フレーズ帳</button>
+      <button role="tab" data-v="log" aria-selected="false">記録</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="v-today">
+    <div class="grid">
+      <div class="panel">
+        <div class="fig" id="ringBox"><svg id="ring" aria-hidden="true"></svg><div class="clock"><b id="clock">3:00</b><span id="clockSub">スタートを押して話し始める</span></div></div>
+        <div class="row center" id="presets" role="group" aria-label="時間"></div>
+        <div class="row center mt"><button class="primary" id="startBtn" style="min-width:160px">スタート</button><button id="resetBtn">リセット</button></div>
+      </div>
+      <div class="panel">
+        <h2>今日やること</h2>
+        <ol class="steps">
+          <li><span class="num">1</span><div><p>英文をコピーして、AI Studio の System instructions に貼る（前回の設定が残っていれば飛ばして OK）</p><div class="row"><button class="primary" id="copyMain">英文をコピー</button><a class="btn" href="https://aistudio.google.com/live" target="_blank" rel="noopener">AI Studio を開く</a></div><p class="small" id="levelNote">レベル: B1（プロンプト画面で変えられます）</p></div></li>
+          <li><span class="num">2</span><div><p>タイマーを動かして、今日あったことを英語で話す</p><label class="check"><input type="checkbox" id="c0">話した</label></div></li>
+          <li><span class="num">3</span><div><p>「wrap up」と言って、直された 3 文を声に出して言い直す</p><label class="check"><input type="checkbox" id="c1">wrap up した</label><label class="check"><input type="checkbox" id="c2">3 文を言い直した</label></div></li>
+        </ol>
+        <button class="stampbtn mt" id="stampBtn">今日のスタンプを押す</button>
+        <p class="small" style="margin:8px 0 0">タイマーが最後まで行くか、3 つ全部にチェックすると自動で押されます。</p>
+      </div>
+    </div>
+    <div class="grid mt">
+      <div class="panel">
+        <div class="monthbar"><button id="prevM" aria-label="前の月">‹</button><h2 id="monthT"></h2><button id="nextM" aria-label="次の月">›</button></div>
+        <div class="card" id="card"></div>
+        <div class="stats"><div><b id="sMonth">0日</b><span>今月</span></div><div><b id="sDays">0日</b><span>合計</span></div><div><b id="sMin">0分</b><span>合計の時間</span></div></div>
+        <p class="small" style="margin:10px 0 0">過去の日付を押すと、スタンプを付けたり外したりできます。</p>
+      </div>
+      <div class="panel">
+        <h2>今日のメモ</h2>
+        <label class="f" for="memo">wrap up の結果や、言えなかった表現を貼っておく（なくても OK）</label>
+        <textarea id="memo" placeholder="例: I meant to get back to you sooner. ＝ 早く返事するつもりだった"></textarea>
+        <p class="small" style="margin:8px 0 0">自動で保存されます。直された表現はフレーズ帳に入れておくと見返しやすいです。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-prompts" hidden>
+    <p style="margin-top:0">空欄やメニューを選ぶと、英文が書き換わります。「コピー」を押して AI Studio に貼ってください。</p>
+    <div class="prompts" id="plist"></div>
+  </section>
+
+  <section id="v-phrases" hidden>
+    <div class="panel">
+      <h2>フレーズを追加</h2>
+      <form class="form" id="pform">
+        <div><label class="f" for="pMine">自分が言った英語</label><input id="pMine" autocomplete="off" placeholder="I wanted to reply earlier, but I forgot."></div>
+        <div><label class="f" for="pNat">自然な言い方</label><input id="pNat" autocomplete="off" placeholder="I meant to get back to you sooner."></div>
+        <div><label class="f" for="pMemo">メモ</label><input id="pMemo" autocomplete="off" placeholder="mean to ＝ 〜するつもりだった"></div>
+        <button class="primary" type="submit">追加</button>
+      </form>
+    </div>
+    <div class="row mt"><input id="pSearch" type="search" placeholder="フレーズを検索" style="max-width:420px"><span class="small" id="pCount"></span></div>
+    <div id="ptable"></div>
+  </section>
+
+  <section id="v-log" hidden>
+    <div class="row"><button id="backupBtn">バックアップをコピー</button><span class="small">記録とフレーズ帳をまとめて、テキストでコピーします。</span></div>
+    <details class="mt"><summary style="cursor:pointer;font-weight:700">バックアップから戻す</summary>
+      <textarea id="restoreTxt" class="mt" style="min-height:120px" placeholder="コピーしておいたバックアップを貼る"></textarea>
+      <button class="mt" id="restoreBtn">この内容で上書きする</button>
+    </details>
+    <div class="log" id="logList"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastAct" hidden>元に戻す</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const todayKey=()=>keyOf(new Date());
+const DOW=['日','月','火','水','木','金','土'];
+const KEY='eng3-state-v1';
+
+const SCENES=[
+ ['ホテルで部屋を替えてもらう','checking into a hotel and asking to change rooms','front desk staff'],
+ ['レストランで食物アレルギーを伝えて注文','ordering at a restaurant with a food allergy','waiter'],
+ ['現地の友達とコーヒー','grabbing coffee with a new local friend','friendly local'],
+ ['お店で返金をお願いする','asking for a refund at a shop','shop clerk'],
+ ['乗り継ぎに遅れて便を取り直す','rebooking a flight after a missed connection','airline agent'],
+ ['薬局で症状を説明する','explaining symptoms at a pharmacy','pharmacist'],
+ ['ホステルで雑談','small talk with someone at a hostel','fellow traveler'],
+ ['朝会でプロジェクトの遅れを説明','explaining a project delay in a standup','team lead'],
+ ['会議で進捗を報告','giving a short status update in a meeting','manager'],
+ ['クライアントと次のステップを確認','aligning on next steps with a client','client'],
+ ['交流会で自己紹介','introducing myself at a networking event','attendee'],
+ ['面接で「自己紹介して」','a job interview starting with "Tell me about yourself"','interviewer'],
+ ['同僚と週末の予定の話','talking about weekend plans','coworker'],
+ ['友達と最近の AI ニュースの話','discussing a recent AI tool or news','tech-savvy friend']
+];
+
+const PROMPTS=[
+ {id:'p1',t:'毎日の話し相手',w:'毎回最初に貼る。話し相手のルールを決めます。合言葉は「wrap up」と「explain in Japanese」。',
+  opts:o=>`<label class="f" for="o-level">レベル</label><select id="o-level">${['A2','B1','B2','C1'].map(l=>`<option${l===o.level?' selected':''}>${l}</option>`).join('')}</select><label class="check"><input type="checkbox" id="o-brit"${o.brit?' checked':''}>イギリス英語で話してもらう</label>`,
+  text:o=>`You're my everyday English speaking partner (current level: ${o.level}).${o.brit?'\nPlease speak with a British accent.':''}
+How we'll practice:
+- Talk at a natural speed and keep every response brief (2 to 3 short sentences max).
+- Only ask one question per turn, and give me space if I pause mid-sentence to search for words.
+- Stay in English unless I explicitly say "explain in Japanese".
+- Hold all corrections while we're talking. Once I say "wrap up", pick only the 3 spots that sounded least natural, show how a native speaker would phrase each one with a one-line Japanese tip, and have me repeat all 3 out loud.`},
+ {id:'p2',t:'場面ロールプレイ',w:'慣れてきたら。場面を選んで 10 分演じます。終わるときは「end scene」。',
+  opts:o=>`<label class="f" for="o-scene">場面</label><select id="o-scene">${SCENES.map((s,i)=>`<option value="${i}"${i===o.scene?' selected':''}>${esc(s[0])}</option>`).join('')}</select>`,
+  text:o=>{const s=SCENES[o.scene]||SCENES[0];return `Let's run a 10-minute real-world simulation.
+Setting: ${s[1]}.
+Your role: ${s[2]}. Stay in character and talk like a real person in short, casual turns.
+If I freeze up, drop a tiny nudge (just a keyword or context clue) instead of handing me the full sentence.
+Save all language feedback until I say "end scene".`}},
+ {id:'p3',t:'診断して逆算',w:'話せるけど直訳っぽいと感じたら。5 分話したあと「diagnose」と言うと、足りない表現を 3 つ出してくれます。',
+  opts:o=>`<label class="f" for="o-topic">話すテーマ（英語）</label><input id="o-topic" value="${esc(o.topic)}">`,
+  text:o=>`Help me upgrade my spoken English based on what I actually try to say.
+Phase 1 (5 min): Have a relaxed back-and-forth with me on ${o.topic||'recent AI tools'}. Keep your turns brief and don't fix anything yet.
+Phase 2: When I say "diagnose", pull out 3 everyday expressions that would make my exact ideas sound way more natural (skip textbook idioms or obscure slang). Say each one aloud in a short example.
+Phase 3: Throw 2 quick real-life situations at me for each expression so I can weave it into my own answers. Whenever I phrase something awkwardly, casually echo the smoother version and let me say it again. A few minutes later, slip in one surprise prompt without hints to see if I still remember them.`},
+ {id:'p4',t:'振り返りメモ',w:'音声のあと、同じ会話を文字入力に切り替えて送ります。結果は「今日のメモ」に貼れます。',
+  opts:()=>'',
+  text:()=>`Turn what we just talked about into a quick pocket recap I can copy into my notes:
+- 3 fixes worth remembering: [what I said] -> [how a native speaker says it] + 1 short Japanese takeaway
+- 3 natural phrases from our chat that I can reuse anywhere (with 1 short example each)
+- 3 fresh conversation starters for tomorrow that will naturally make me use those phrases again
+Keep everything tight and scannable.`},
+ {id:'p5',t:'IELTS／面接の模擬',w:'試験や英語面接の前に。Part 1〜3 を通しで練習して、弱点を 3 つ指摘してもらいます。',
+  opts:o=>`<label class="f" for="o-mode">相手</label><select id="o-mode"><option value="ielts"${o.mode==='ielts'?' selected':''}>IELTS の試験官</option><option value="job"${o.mode==='job'?' selected':''}>英語面接の面接官</option></select>`,
+  text:o=>o.mode==='job'?`Switch into job interviewer mode for a role I'm applying to.
+Run a mini mock interview with me:
+1. Start with 2 quick warm-up questions, one at a time.
+2. Ask me to describe one real experience in detail, give me 60 seconds of quiet prep, then listen for up to 2 minutes without cutting in.
+3. Follow up with 3 deeper questions based on what I just said, pushing me to give reasons and real examples.
+When we finish, skip long lectures. Point out ONLY the 3 biggest weak spots in fluency, vocabulary, grammar and pronunciation, reword my weakest answer into crisp, natural English, and have me say it aloud again.`:`Switch into IELTS speaking examiner mode.
+Run a mini mock test with me:
+1. Start with 2 quick Part 1 warm-up questions, one at a time.
+2. Give me a Part 2 cue card topic and 60 seconds of quiet prep. Then listen straight through for up to 2 minutes without cutting in.
+3. Follow up with 3 deeper Part 3 questions based on what I just said, pushing me to give reasons and real examples.
+When we finish, skip long lectures. Briefly rate my performance across Fluency & Coherence, Vocabulary, Grammar, and Pronunciation (give a rough band range as practice feedback only), point out ONLY the 3 biggest bottlenecks keeping me from a Band 7, reword my weakest part into crisp, natural English, and have me say it aloud again.`}
+];
+
+const def=()=>({v:1,updated:0,level:'B1',brit:false,preset:3,scene:0,topic:'recent AI tools',mode:'ielts',days:{},phrases:[]});
+const norm=s=>{const o=Object.assign(def(),s&&typeof s==='object'?s:{});if(!o.days||typeof o.days!=='object')o.days={};if(!Array.isArray(o.phrases))o.phrases=[];return o};
+const clone=x=>JSON.parse(JSON.stringify(x));
+let S=def();
+try{const r=localStorage.getItem(KEY);if(r)S=norm(JSON.parse(r))}catch(e){}
+
+let ref=null,saving=false,dirty=false,flushT=null;
+const setSync=m=>{$('#sync').textContent=m==='cloud'?'保存先: クラウド（スマホと PC で共通）':m==='local'?'保存先: この端末のブラウザ':'読み込み中…'};
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(ref){dirty=true;clearTimeout(flushT);flushT=setTimeout(flush,700)}
+}
+async function flush(){
+  if(!ref||saving||!dirty)return;
+  saving=true;dirty=false;
+  try{await ref.set(clone(S));setSync('cloud')}
+  catch(e){if(e&&e.code==='unavailable'){dirty=true;setTimeout(flush,1500+Math.random()*1500)}else setSync('local')}
+  saving=false;
+  if(dirty)flush();
+}
+function merge(a,b){
+  const o=norm(clone(a));
+  for(const [k,v] of Object.entries(b.days)){const x=o.days[k];if(!x){o.days[k]=v;continue}x.min=Math.max(x.min||0,v.min||0);x.done=!!(x.done||v.done);x.checks=[0,1,2].map(i=>!!((x.checks||[])[i]||(v.checks||[])[i]));if((v.memo||'').length>(x.memo||'').length)x.memo=v.memo}
+  const ids=new Set(o.phrases.map(p=>p.id));for(const p of b.phrases)if(!ids.has(p.id))o.phrases.push(p);
+  return o;
+}
+
+const day=k=>{k=k||todayKey();if(!S.days[k])S.days[k]={min:0,done:false,checks:[false,false,false],memo:''};return S.days[k]};
+const peek=k=>S.days[k]||null;
+
+/* toast */
+let toastT=null,toastFn=null;
+function toast(msg,undo){$('#toastMsg').textContent=msg;const a=$('#toastAct');a.hidden=!undo;toastFn=undo||null;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true},undo?6000:2600)}
+$('#toastAct').onclick=()=>{if(toastFn)toastFn();$('#toast').hidden=true};
+
+async function copy(text,label){
+  try{await navigator.clipboard.writeText(text);toast((label||'')+'コピーしました')}
+  catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();toast(ok?(label||'')+'コピーしました':'コピーできませんでした。プロンプト画面から手で選んでコピーしてください')}
+}
+
+/* tabs */
+const VIEWS=['today','prompts','phrases','log'];
+function show(v){if(!VIEWS.includes(v))v='today';for(const x of VIEWS)$('#v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='log')renderLog();if(v==='phrases')renderPhrases()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;else show(b.dataset.v)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* streak & stats */
+function streak(){let d=new Date();if(!peek(keyOf(d))?.done)d.setDate(d.getDate()-1);let n=0;while(peek(keyOf(d))?.done){n++;d.setDate(d.getDate()-1)}return n}
+let view=new Date();view.setDate(1);
+const STAMP=pop=>'<svg viewBox="0 0 100 100"'+(pop?' class="pop"':'')+'><circle cx="50" cy="50" r="42" fill="none" stroke="var(--red)" stroke-width="7"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--red)" stroke-width="2"/><text x="50" y="64" text-anchor="middle" font-size="40" font-weight="800" fill="var(--red)" font-family="M PLUS Rounded 1c,sans-serif">話</text></svg>';
+let popKey=null;
+function renderCard(){
+  const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),tk=todayKey();
+  $('#monthT').textContent=`${y}年${m+1}月`;
+  let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('')+'<div class="cell blank"></div>'.repeat(first);
+  for(let i=1;i<=n;i++){const k=`${y}-${pad(m+1)}-${pad(i)}`,d=peek(k),fut=k>tk;h+=`<button class="cell${k===tk?' today':''}${fut?' future':''}" data-k="${k}"${fut?' disabled':''} aria-label="${m+1}月${i}日${d?.done?' スタンプあり':''}"><span class="d">${i}</span>${d?.done?STAMP(k===popKey):''}</button>`}
+  $('#card').innerHTML=h;popKey=null;
+  const all=Object.entries(S.days).filter(([,d])=>d.done);
+  $('#sMonth').textContent=all.filter(([k])=>k.startsWith(`${y}-${pad(m+1)}`)).length+'日';
+  $('#sDays').textContent=all.length+'日';
+  $('#sMin').textContent=Object.values(S.days).reduce((a,d)=>a+(d.min||0),0)+'分';
+  $('#streakN').textContent=streak();
+}
+$('#card').onclick=e=>{const b=e.target.closest('.cell[data-k]');if(!b||b.disabled)return;const d=day(b.dataset.k);d.done=!d.done;popKey=b.dataset.k;save();renderAll();toast(d.done?'スタンプを押しました':'スタンプを外しました')};
+$('#prevM').onclick=()=>{view.setMonth(view.getMonth()-1);renderCard()};
+$('#nextM').onclick=()=>{view.setMonth(view.getMonth()+1);renderCard()};
+
+/* today */
+function renderToday(){
+  const d=peek(todayKey())||{checks:[],memo:'',done:false};
+  [0,1,2].forEach(i=>$('#c'+i).checked=!!(d.checks||[])[i]);
+  if(document.activeElement!==$('#memo'))$('#memo').value=d.memo||'';
+  const b=$('#stampBtn');b.classList.toggle('on',!!d.done);b.textContent=d.done?'今日のスタンプ済み（押すと外せます）':'今日のスタンプを押す';
+  $('#levelNote').textContent=`レベル: ${S.level}${S.brit?'・イギリス英語':''}（プロンプト画面で変えられます）`;
+}
+function stampToday(msg){const d=day();if(d.done)return;d.done=true;popKey=todayKey();save();renderAll();toast(msg||'今日のスタンプを押しました')}
+[0,1,2].forEach(i=>$('#c'+i).onchange=e=>{const d=day();d.checks=[0,1,2].map(j=>!!(d.checks||[])[j]);d.checks[i]=e.target.checked;save();if(d.checks.every(Boolean)&&!d.done)stampToday('3 つ全部できました。スタンプを押しました');else renderAll()});
+$('#stampBtn').onclick=()=>{const d=day();d.done=!d.done;popKey=todayKey();save();renderAll();toast(d.done?'今日のスタンプを押しました':'スタンプを外しました')};
+let memoT=null;
+$('#memo').oninput=e=>{clearTimeout(memoT);memoT=setTimeout(()=>{day().memo=e.target.value;save()},500)};
+$('#copyMain').onclick=()=>copy(PROMPTS[0].text(S),'英文を');
+
+/* timer */
+const PRESETS=[3,5,10,20];
+let T={dur:S.preset*60,left:S.preset*60,run:false,end:0},iv=null,actx=null;
+function renderPresets(){$('#presets').innerHTML=PRESETS.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${p===S.preset}">${p}分</button>`).join('')}
+$('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||T.run)return;S.preset=+b.dataset.p;T.dur=T.left=S.preset*60;save();renderPresets();drawRing()};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)};
+function tick(){
+  if(T.run){T.left=Math.max(0,(T.end-Date.now())/1000);if(T.left<=0){T.run=false;clearInterval(iv);beep();const d=day();d.min=(d.min||0)+Math.round(T.dur/60);d.checks=[0,1,2].map(j=>!!(d.checks||[])[j]);d.checks[0]=true;save();T.left=T.dur;stampToday(`${Math.round(T.dur/60)}分おつかれさま。「wrap up」と言って振り返りましょう`);renderAll()}}
+  $('#clock').textContent=fmt(Math.ceil(T.left));
+  $('#clockSub').textContent=T.run?'話し中。間違いは気にしない':T.left<T.dur?'一時停止中':'スタートを押して話し始める';
+  $('#startBtn').textContent=T.run?'一時停止':T.left<T.dur?'再開':'スタート';
+  drawRing();
+}
+$('#startBtn').onclick=()=>{
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(T.run){T.run=false;clearInterval(iv)}else{T.run=true;T.end=Date.now()+T.left*1000;iv=setInterval(tick,250)}
+  tick();
+};
+$('#resetBtn').onclick=()=>{T.run=false;clearInterval(iv);T.left=T.dur;tick()};
+function beep(){try{if(!actx)return;[0,0.25,0.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+t+.2);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.22)})}catch(e){}}
+const ringEl=$('#ring');
+function drawRing(){
+  const W=ringEl.clientWidth,H=ringEl.clientHeight;if(!W||!H)return;
+  const r=Math.min(W,H)/2-18,cx=W/2,cy=H/2,c=2*Math.PI*r,f=T.dur?T.left/T.dur:1,mins=Math.round(T.dur/60);
+  let ticks='';for(let i=0;i<mins;i++){const a=i/mins*2*Math.PI-Math.PI/2,r1=r+10,r2=r+16;ticks+=`<line x1="${cx+r1*Math.cos(a)}" y1="${cy+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cy+r2*Math.sin(a)}" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"/>`}
+  ringEl.innerHTML=`${ticks}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--track)" stroke-width="14"/><circle class="ringfg" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.run?'var(--red)':'var(--blue)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+}
+const ringRO=new ResizeObserver(drawRing);ringRO.observe(ringEl);
+
+/* prompts */
+function renderPrompts(){
+  $('#plist').innerHTML=PROMPTS.map(p=>`<div class="panel pcard"><div><h3>${p.t}</h3><p>${p.w}</p><div class="opts">${p.opts(S)}</div><button class="primary" data-copy="${p.id}">コピー</button></div><pre id="t-${p.id}"></pre></div>`).join('');
+  fillPrompts();
+}
+function fillPrompts(){for(const p of PROMPTS)$('#t-'+p.id).textContent=p.text(S)}
+$('#plist').addEventListener('input',e=>{const t=e.target;if(t.id==='o-level')S.level=t.value;else if(t.id==='o-brit')S.brit=t.checked;else if(t.id==='o-scene')S.scene=+t.value;else if(t.id==='o-topic')S.topic=t.value;else if(t.id==='o-mode')S.mode=t.value;else return;save();fillPrompts();renderToday()});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const p=PROMPTS.find(x=>x.id===b.dataset.copy);copy(p.text(S),'「'+p.t+'」を')});
+
+/* phrases */
+function renderPhrases(){
+  const q=$('#pSearch').value.trim().toLowerCase();
+  const list=S.phrases.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).filter(p=>!q||[p.mine,p.nat,p.memo].join(' ').toLowerCase().includes(q));
+  $('#pCount').textContent=`${S.phrases.length}件${q?`（${list.length}件ヒット）`:''}`;
+  if(!S.phrases.length){$('#ptable').innerHTML='<p class="empty">まだありません。wrap up で直された表現を、上のフォームから追加してみてください。</p>';return}
+  if(!list.length){$('#ptable').innerHTML='<p class="empty">見つかりませんでした。</p>';return}
+  $('#ptable').innerHTML=`<table class="stack"><thead><tr><th>日付</th><th>自分の英語</th><th>自然な言い方</th><th>メモ</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td class="nw" data-l="日付">${esc((p.at||'').slice(5).replace('-','/'))}</td><td data-l="自分の英語">${esc(p.mine)}</td><td data-l="自然な言い方"><b>${esc(p.nat)}</b></td><td data-l="メモ">${esc(p.memo)}</td><td data-l=""><button data-del="${esc(p.id)}">削除</button></td></tr>`).join('')}</tbody></table>`;
+}
+$('#pform').addEventListener('submit',e=>{e.preventDefault();const mine=$('#pMine').value.trim(),nat=$('#pNat').value.trim(),memo=$('#pMemo').value.trim();if(!nat&&!mine){toast('「自然な言い方」を入れてください');return}S.phrases.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:todayKey(),mine,nat,memo});save();$('#pform').reset();$('#pMine').focus();renderPhrases();toast('フレーズ帳に追加しました')});
+$('#pSearch').oninput=renderPhrases;
+$('#ptable').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=S.phrases.findIndex(p=>p.id===b.dataset.del);if(i<0)return;const [gone]=S.phrases.splice(i,1);save();renderPhrases();toast('削除しました',()=>{S.phrases.push(gone);save();renderPhrases()})};
+
+/* log */
+function renderLog(){
+  const ks=Object.keys(S.days).filter(k=>{const d=S.days[k];return d.done||d.min||(d.memo||'').trim()||(d.checks||[]).some(Boolean)}).sort().reverse();
+  if(!ks.length){$('#logList').innerHTML='<p class="empty">まだ記録がありません。今日のタブでタイマーを動かすと、ここに残ります。</p>';return}
+  $('#logList').innerHTML=ks.map(k=>{const d=S.days[k],dt=parseKey(k),c=(d.checks||[]).filter(Boolean).length;return `<div class="entry"><div><h3>${dt.getMonth()+1}/${dt.getDate()}（${DOW[dt.getDay()]}）</h3><span class="small">${dt.getFullYear()}</span></div><div><span class="tag${d.done?' red':''}">${d.done?'スタンプ済み':'スタンプなし'}</span>${d.min?`<span class="tag">${d.min}分</span>`:''}<span class="tag">チェック ${c}/3</span>${(d.memo||'').trim()?`<p class="memo">${esc(d.memo)}</p>`:''}</div></div>`}).join('');
+}
+$('#backupBtn').onclick=()=>copy(JSON.stringify(S),'バックアップを');
+let restoreArm=false;
+$('#restoreBtn').onclick=()=>{
+  let data;try{data=JSON.parse($('#restoreTxt').value)}catch(e){toast('バックアップの形式が読めませんでした');return}
+  if(!data||typeof data!=='object'||!data.days){toast('バックアップの形式が読めませんでした');return}
+  if(!restoreArm){restoreArm=true;$('#restoreBtn').textContent='今の記録が消えます。もう一度押すと上書き';setTimeout(()=>{restoreArm=false;$('#restoreBtn').textContent='この内容で上書きする'},5000);return}
+  const prev=clone(S);S=norm(data);save();renderAll();restoreArm=false;$('#restoreBtn').textContent='この内容で上書きする';$('#restoreTxt').value='';toast('バックアップから戻しました',()=>{S=norm(prev);save();renderAll()});
+};
+
+function renderAll(){renderToday();renderCard();renderPresets();if(!$('#v-log').hidden)renderLog();if(!$('#v-phrases').hidden)renderPhrases()}
+renderPrompts();renderAll();tick();show(location.hash.slice(1));
+
+/* cloud sync: per-person private doc, works across phone and PC */
+(async()=>{
+  if(!window.claude?.use){setSync('local');return}
+  const guard=setTimeout(()=>setSync('local'),10000);
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const id=user&&await user.id();
+    if(!db||!id){clearTimeout(guard);setSync('local');return}
+    const r=db.doc('data/users/'+id+'/state');
+    const snap=await r.get();clearTimeout(guard);ref=r;
+    if(snap.exists){const remote=norm(clone(snap.data()));if((S.updated||0)>(remote.updated||0)){S=merge(remote,S);save()}else{S=remote;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+    else if(S.updated){dirty=true;flush()}
+    setSync('cloud');renderPrompts();renderAll();
+    if(!T.run){T.dur=T.left=S.preset*60;tick()}
+    const stop=r.onSnapshot(s=>{if(!s.exists||s.metadata.hasPendingWrites||dirty||saving)return;const d=s.data();if((d.updated||0)>(S.updated||0)){S=norm(clone(d));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderPrompts();renderAll()}},()=>{});
+    addEventListener('pagehide',()=>stop());
+  }catch(e){clearTimeout(guard);setSync('local')}
+})();
+
+/* desktop app: install button, and an icon once installed */
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#1b4dd6';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();g.lineWidth=22;g.strokeStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(128,128,82,0,Math.PI*2);g.stroke();g.strokeStyle='#fff';g.lineCap='round';g.beginPath();g.arc(128,128,82,-Math.PI/2,Math.PI*1.1);g.stroke();g.fillStyle='#e5372b';g.beginPath();g.arc(128,128,44,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='800 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('3',128,132);return c.toDataURL('image/png')}
+(async()=>{
+  if(!window.claude?.use)return;
+  try{
+    const d=await claude.use('desktop');if(!d)return;
+    if(d.app?.dock){d.app.dock.setIcon(drawIcon()).catch(()=>{});return}
+    const btn=$('#install');
+    const offer=st=>{if(st==='opened'||st==='cancelled')return;const open=st==='installed'&&d.install.open;if(open||st==='available'){btn.hidden=false;btn.textContent=open?'アプリで開く':'アプリとしてインストール';btn.onclick=()=>d.install[open?'open':'request']().then(offer,()=>{})}else btn.hidden=true};
+    offer(await d.install.state());
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>

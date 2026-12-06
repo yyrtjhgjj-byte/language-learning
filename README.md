@@ -2,6 +2,8 @@
 
 AI の音声会話（Gemini Live など）で英会話を練習するためのリポジトリです。
 
+**アプリ版:** <https://claude.ai/artifact/4sN4DWn12sjLaV5dE7br5b>（タイマー、英文コピー、スタンプカード、フレーズ帳。中身は [`app/index.html`](app/index.html)）
+
 ## 軽い版（まずはこれだけ）
 
 **毎日 3 分。やることは 3 つだけです。**
