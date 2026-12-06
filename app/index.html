@@ -281,6 +281,16 @@ td button{min-height:36px;padding:4px 12px;font-size:14px}
     </div>
 
     <div class="panel mt">
+      <h2>語尾の子音（「グッ」問題）</h2>
+      <p style="margin:0 0 10px">英語は語尾の d・t・k・p などを破裂させずに止めることが多く、good はほぼ「グッ」に聞こえます。ネイティブは子音そのものより、<b>手前の母音の長さ</b>で聞き分けています。d・b・g（声が出る音）の前は母音が少し長く、t・p・k の前は短く詰まります。話すときは「ド」を言わずに、舌や唇を子音の形にして止めるだけで OK です。</p>
+      <div class="grid">
+        <div><h3 style="font-size:17px;margin:0 0 8px">聞き分けペア（母音の長さに注目）</h3><div class="pairs" id="ends"></div></div>
+        <div><h3 style="font-size:17px;margin:0 0 8px">つながると聞こえる（アメリカ英語の目安）</h3><div class="pairs" id="links"></div></div>
+      </div>
+      <p class="small" style="margin:10px 0 0">「聞く」の読み上げ音声は、実際の会話より語尾をはっきり言うことがあります。本物の感じは、AI Studio の会話や動画で確かめてください。</p>
+    </div>
+
+    <div class="panel mt">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">カタカナ語の覚え直し</h2><div class="row"><span class="small" id="pronCount"></span><div class="seg2" role="group" aria-label="表示"><button class="chip sm" data-pf="all" aria-pressed="true">全部</button><button class="chip sm" data-pf="todo" aria-pressed="false">まだのもの</button></div></div></div>
       <p class="small" style="margin:6px 0 0">大文字のところを強く言います。読みのカタカナはあくまで目安なので、必ず「聞く」で確認してください（アメリカ英語）。</p>
       <div id="pronTable"></div>
@@ -441,6 +451,8 @@ const SENTS=[
  'Ninety percent of the label is in English.',
  'I meant to get back to you sooner, but it totally slipped my mind.'
 ];
+const ENDS=[['bed','bet'],['cab','cap'],['bag','back'],['robe','rope'],['ride','right'],['seed','seat'],['dog','dock'],['card','cart']];
+const LINKS=[['good idea','グッダイディア'],['get it','ゲリッ'],['check it out','チェキラゥ'],['pick it up','ピキラッ'],['not at all','ナラロー'],['an apple','アナポー']];
 const PAIRS=[['light','right','l と r'],['rice','lice','r と l'],['very','berry','v と b'],['think','sink','th と s'],['see','she','s と sh'],['hat','hut','æ と ʌ'],['walk','work','ɔ と ɜr'],['sit','seat','短い i と長い ee']];
 
 /* weekly menu, indexed by getDay() */
@@ -657,11 +669,13 @@ function renderPron(){
   $$('[data-pf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pf===pf));
   const list=WORDS.map((w,i)=>[w,i]).filter(([w])=>pf==='all'||!S.pron[w[0]]);
   $('#pronTable').innerHTML=list.length?`<table class="stack"><thead><tr><th>単語</th><th>カタカナでは</th><th>強く言う所</th><th>ポイント</th><th></th><th>言えた</th></tr></thead><tbody>${list.map(([w,i])=>`<tr class="${S.pron[w[0]]?'ok':''}"><td class="w" data-l="単語">${esc(w[0])}</td><td data-l="カタカナでは">${esc(w[1])}</td><td class="nw" data-l="強く言う所">${esc(w[2])}</td><td data-l="ポイント">${esc(w[3])}</td><td data-l=""><button class="say" data-say="w${i}">聞く</button></td><td data-l="言えた"><input type="checkbox" data-pw="${i}" aria-label="${esc(w[0])} を言えた"${S.pron[w[0]]?' checked':''} style="width:22px;height:22px;accent-color:var(--blue)"></td></tr>`).join('')}</tbody></table>`:'<p class="empty">全部言えるようになりました。おつかれさま。</p>';
+  $('#ends').innerHTML=ENDS.map((p,i)=>`<div><button class="say" data-say="c${i}">${esc(p[0])}</button><button class="say" data-say="d${i}">${esc(p[1])}</button><span>前が長い ／ 後ろが短い</span></div>`).join('');
+  $('#links').innerHTML=LINKS.map((p,i)=>`<div><button class="say" data-say="l${i}">${esc(p[0])}</button><span>${esc(p[1])}</span></div>`).join('');
   $('#pairs').innerHTML=PAIRS.map((p,i)=>`<div><button class="say" data-say="a${i}">${esc(p[0])}</button><button class="say" data-say="b${i}">${esc(p[1])}</button><span>${esc(p[2])}</span></div>`).join('');
   fillPrompts();
 }
 $('#v-pron').addEventListener('click',e=>{
-  const b=e.target.closest('[data-say]');if(b){const k=b.dataset.say,i=+k.slice(1);speak(k[0]==='s'?SENTS[i]:k[0]==='w'?WORDS[i][0]:k[0]==='a'?PAIRS[i][0]:PAIRS[i][1]);return}
+  const b=e.target.closest('[data-say]');if(b){const k=b.dataset.say,i=+k.slice(1);speak({s:()=>SENTS[i],w:()=>WORDS[i][0],a:()=>PAIRS[i][0],b:()=>PAIRS[i][1],c:()=>ENDS[i][0],d:()=>ENDS[i][1],l:()=>LINKS[i][0]}[k[0]]());return}
   const f=e.target.closest('[data-pf]');if(f){pf=f.dataset.pf;renderPron()}
 });
 $('#v-pron').addEventListener('change',e=>{const t=e.target;if(t.id==='slow'){S.slow=t.checked;save();return}if(t.dataset.pw!=null){const w=WORDS[+t.dataset.pw][0];if(t.checked)S.pron[w]=true;else delete S.pron[w];save();renderPron()}});
