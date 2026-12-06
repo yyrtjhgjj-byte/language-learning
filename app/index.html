@@ -130,6 +130,20 @@ td button{min-height:36px;padding:4px 12px;font-size:14px}
 .bar.today i{background:var(--red)}
 .bar b{font-size:12px;font-weight:700;white-space:nowrap}
 .bar span{font-size:12px;color:var(--mute);white-space:nowrap}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+.tips div{background:var(--bg);border-radius:12px;padding:14px}
+.tips b{font-size:16px}
+.tips p{margin:6px 0 0;font-size:15px}
+.sents{margin:0;padding-left:1.4em;display:grid;gap:12px}
+.sents li p{margin:0 0 6px}
+.say{min-height:36px;padding:4px 12px;font-size:14px}
+.seg2{display:inline-flex;gap:6px}
+#pronTable table{margin-top:12px}
+#pronTable td.w{font-weight:700;font-size:17px;white-space:nowrap}
+#pronTable tr.ok td{opacity:.55}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.pairs div{background:var(--bg);border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pairs span{font-size:13px;color:var(--mute);flex-basis:100%}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .toast button{min-height:36px;padding:4px 12px;background:transparent;color:var(--bg);border-color:var(--bg)}
 .mt{margin-top:24px}
@@ -156,6 +170,7 @@ td button{min-height:36px;padding:4px 12px;font-size:14px}
     <nav role="tablist" aria-label="画面">
       <button role="tab" data-v="today" aria-selected="true">今日</button>
       <button role="tab" data-v="prompts" aria-selected="false">プロンプト</button>
+      <button role="tab" data-v="pron" aria-selected="false">発音</button>
       <button role="tab" data-v="phrases" aria-selected="false">フレーズ帳</button>
       <button role="tab" data-v="log" aria-selected="false">記録</button>
     </nav>
@@ -230,12 +245,52 @@ td button{min-height:36px;padding:4px 12px;font-size:14px}
     <div class="panel">
       <h2>どれをいつ使う？</h2>
       <div class="flow" style="margin-bottom:10px"><div><b>最初に貼る</b><span class="small">① 話し相手</span></div><div><b>今日のメニューで使う</b><span class="small">② ロールプレイ（月・水）／③ 診断（火）／⑤ 模擬テスト（土）</span></div><div><b>最後に送る</b><span class="small">④ 振り返り</span></div></div>
-      <p class="small" style="margin:0">軽い版で使うのは ① だけです。メニューを選ぶと英文が書き換わるので、「コピー」を押して貼ってください。</p>
+      <p class="small" style="margin:0">軽い版で使うのは ① だけです。発音を直したいときの ⑥ は「発音」タブにあります。メニューを選ぶと英文が書き換わるので、「コピー」を押して貼ってください。</p>
     </div>
     <h2 class="group mt">毎回使う</h2>
     <div class="prompts" id="plistA"></div>
     <h2 class="group mt">今日のメニューで使う</h2>
     <div class="prompts" id="plistB"></div>
+  </section>
+
+  <section id="v-pron" hidden>
+    <div class="panel">
+      <h2>日本人のハマりどころ（効く順）</h2>
+      <div class="tips">
+        <div><b>1. 余計な母音を足さない</b><p>desk は「デスク」ではなく、k で止める。strike は 1 音節。語尾の子音で止めるだけで、かなり通じやすくなります。</p></div>
+        <div><b>2. 強弱をつける</b><p>強く言う音節を 1 つ決めて、ほかは弱く短く。文でも、大事な単語だけ強く言います。細かい音より、こっちが効きます。</p></div>
+        <div><b>3. カタカナ語を覚え直す</b><p>エネルギー、アレルギー、ラベルなど、カタカナで知っている単語は別の単語として覚え直します（下のリスト）。</p></div>
+        <div><b>4. 個別の音は最後でいい</b><p>r と l、th、v と b などは、1〜3 ができてから。完璧でなくても、前後の文脈でだいたい通じます。</p></div>
+      </div>
+      <div class="row" style="margin-top:14px"><label class="check"><input type="checkbox" id="slow">お手本の音声をゆっくりにする</label><span class="small" id="ttsNote"></span></div>
+    </div>
+
+    <div class="grid mt">
+      <div class="panel">
+        <p class="when">AI Studio に貼る</p>
+        <h2>⑥ 発音コーチ</h2>
+        <p style="margin:0 0 10px">音声 AI はなまりがあっても意味をくみ取ってしまうので、普通に話すだけでは発音を直してもらえません。このプロンプトでは、<b>AI に聞こえたとおりに文字起こしさせて</b>、通じなかった単語をあぶり出します。</p>
+        <div class="row" style="margin-bottom:12px"><button class="primary" data-copy="p6">コピー</button></div>
+        <pre id="t-p6"></pre>
+      </div>
+      <div class="panel">
+        <h2>シャドーイング用の文</h2>
+        <p style="margin:0 0 10px">「聞く」でお手本を流し、すぐあとを追って真似して言います。録音して聞き比べると、さらに効きます。</p>
+        <ol class="sents" id="sents"></ol>
+      </div>
+    </div>
+
+    <div class="panel mt">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">カタカナ語の覚え直し</h2><div class="row"><span class="small" id="pronCount"></span><div class="seg2" role="group" aria-label="表示"><button class="chip sm" data-pf="all" aria-pressed="true">全部</button><button class="chip sm" data-pf="todo" aria-pressed="false">まだのもの</button></div></div></div>
+      <p class="small" style="margin:6px 0 0">大文字のところを強く言います。読みのカタカナはあくまで目安なので、必ず「聞く」で確認してください（アメリカ英語）。</p>
+      <div id="pronTable"></div>
+    </div>
+
+    <div class="panel mt">
+      <h2>聞き分け・言い分け（ミニマルペア）</h2>
+      <p style="margin:0 0 10px">1 音だけ違う単語のペアです。両方を聞いて、違いが分かったら自分でも言い分けてみます。</p>
+      <div class="pairs" id="pairs"></div>
+    </div>
   </section>
 
   <section id="v-phrases" hidden>
@@ -343,7 +398,50 @@ Run a mini mock test with me:
 3. Follow up with 3 deeper Part 3 questions based on what I just said, pushing me to give reasons and real examples.
 When we finish, skip long lectures. Briefly rate my performance across Fluency & Coherence, Vocabulary, Grammar, and Pronunciation (give a rough band range as practice feedback only), point out ONLY the 3 biggest bottlenecks keeping me from a Band 7, reword my weakest part into crisp, natural English, and have me say it aloud again.`}
 ];
+PROMPTS.push({id:'p6',no:'⑥',t:'発音コーチ',w:'発音を直したいとき',d:'',opts:()=>'',
+  text:()=>`Be my pronunciation coach. I'm a Japanese speaker, so I tend to add extra vowels after consonants, flatten word stress, and say English loanwords the katakana way.
+- I'll read a sentence or a word aloud. First, write down exactly what you heard, word for word, even if it doesn't make sense. Don't guess what I meant.
+- Then pick the 1 or 2 words that were hardest to understand. For each, give a one-line fix in Japanese (which syllable to stress, which extra vowel to drop, which sound to change), then say it slowly and at natural speed.
+- Have me say it again, and only move on when it sounds clear.
+Start by giving me 5 short everyday sentences that use common katakana trap words like energy, allergy, label, coffee and event.`});
 const P=id=>PROMPTS.find(p=>p.id===id);
+
+/* pronunciation data */
+const WORDS=[
+ ['energy','エネルギー','EN-er-jee','エナジー寄り。g は「ジ」'],
+ ['allergy','アレルギー','AL-er-jee','アラジー寄り。頭を強く'],
+ ['label','ラベル','LAY-bul','レイボゥ寄り'],
+ ['virus','ウイルス','VY-rus','ヴァイラス寄り'],
+ ['vitamin','ビタミン','VY-tuh-min','ヴァイタミン（アメリカ）'],
+ ['theme','テーマ','THEEM','th で始めて、m で止める'],
+ ['image','イメージ','IM-ij','イミッジ。頭を強く'],
+ ['studio','スタジオ','STOO-dee-oh','ストゥーディオウ'],
+ ['radio','ラジオ','RAY-dee-oh','レイディオウ'],
+ ['coffee','コーヒー','KAW-fee','カーフィー。f をはっきり'],
+ ['chocolate','チョコレート','CHOK-lit','2 音節。チャクリット寄り'],
+ ['yogurt','ヨーグルト','YOH-gurt','ヨウガート'],
+ ['model','モデル','MAH-dl','マードゥル'],
+ ['volume','ボリューム','VAHL-yoom','ヴァリューム。頭を強く'],
+ ['sweater','セーター','SWET-er','w を入れて「スウェター」'],
+ ['event','イベント','ih-VENT','後ろを強く'],
+ ['career','キャリア','kuh-REER','後ろを強く。カリア寄り'],
+ ['technique','テクニック','tek-NEEK','後ろを強く。テクニーク'],
+ ['percent','パーセント','per-SENT','後ろを強く'],
+ ['profile','プロフィール','PROH-file','プロウファイル'],
+ ['desk','デスク','DESK','最後の「ク」を言わない'],
+ ['drive','ドライブ','DRYV','最後の「ブ」を言わない'],
+ ['strike','ストライク','STRYK','1 音節。母音を足さない'],
+ ['McDonald\'s','マクドナルド','mik-DAH-nuldz','真ん中を強く']
+];
+const SENTS=[
+ 'I have an allergy to peanuts, so I can\'t eat this.',
+ 'Can you turn the volume down a little?',
+ 'The event starts at seven, so let\'s meet at the studio.',
+ 'I need more energy, so I\'ll grab a coffee first.',
+ 'Ninety percent of the label is in English.',
+ 'I meant to get back to you sooner, but it totally slipped my mind.'
+];
+const PAIRS=[['light','right','l と r'],['rice','lice','r と l'],['very','berry','v と b'],['think','sink','th と s'],['see','she','s と sh'],['hat','hut','æ と ʌ'],['walk','work','ɔ と ɜr'],['sit','seat','短い i と長い ee']];
 
 /* weekly menu, indexed by getDay() */
 const WEEK=[
@@ -356,8 +454,8 @@ const WEEK=[
  {n:'模擬テスト',d:'IELTS（または英語面接）を Part 1〜3 まで通しで練習します。詰まった文はフレーズ帳へ。',p:'p5'}
 ];
 
-const def=()=>({v:1,updated:0,full:false,level:'B1',brit:false,preset:3,scene:0,topic:'recent AI tools',mode:'ielts',days:{},phrases:[]});
-const norm=s=>{const o=Object.assign(def(),s&&typeof s==='object'?s:{});if(!o.days||typeof o.days!=='object')o.days={};if(!Array.isArray(o.phrases))o.phrases=[];return o};
+const def=()=>({v:1,updated:0,full:false,level:'B1',brit:false,preset:3,scene:0,topic:'recent AI tools',mode:'ielts',slow:false,pron:{},days:{},phrases:[]});
+const norm=s=>{const o=Object.assign(def(),s&&typeof s==='object'?s:{});if(!o.days||typeof o.days!=='object')o.days={};if(!Array.isArray(o.phrases))o.phrases=[];if(!o.pron||typeof o.pron!=='object')o.pron={};return o};
 const clone=x=>JSON.parse(JSON.stringify(x));
 let S=def();
 try{const r=localStorage.getItem(KEY);if(r)S=norm(JSON.parse(r))}catch(e){}
@@ -382,6 +480,7 @@ function merge(a,b){
   const o=norm(clone(a));
   for(const [k,v] of Object.entries(b.days)){const x=o.days[k];if(!x){o.days[k]=v;continue}x.sec=Math.max(secOf(x),secOf(v));x.done=!!(x.done||v.done);x.checks=orArr(x.checks,v.checks,3);x.fchecks=orArr(x.fchecks,v.fchecks,6);if((v.memo||'').length>(x.memo||'').length)x.memo=v.memo;if(x.menu==null&&v.menu!=null)x.menu=v.menu}
   const ids=new Set(o.phrases.map(p=>p.id));for(const p of b.phrases)if(!ids.has(p.id))o.phrases.push(p);
+  o.pron=Object.assign({},o.pron,b.pron);o.slow=b.slow;
   for(const k of ['full','level','brit','preset','scene','topic','mode'])o[k]=b[k];
   return o;
 }
@@ -408,8 +507,8 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;
 function syncOpts(src){$$('[data-k]').forEach(el=>{if(el===src)return;const k=el.dataset.k;if(k==='brit')el.checked=!!S.brit;else if(String(el.value)!==String(S[k]))el.value=S[k]})}
 
 /* tabs */
-const VIEWS=['today','prompts','phrases','log'];
-function show(v){if(!VIEWS.includes(v))v='today';for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='log')renderLog();if(v==='phrases')renderPhrases();scrollTo(0,0)}
+const VIEWS=['today','prompts','pron','phrases','log'];
+function show(v){if(!VIEWS.includes(v))v='today';for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='log')renderLog();if(v==='phrases')renderPhrases();if(v==='pron')renderPron();scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>{if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;else show(b.dataset.v)});
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
@@ -542,6 +641,31 @@ function renderPrompts(){
 }
 function fillPrompts(){for(const p of PROMPTS){const el=$('#t-'+p.id);if(el)el.textContent=p.text(S)}}
 
+/* pronunciation */
+const canSpeak='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+function speak(t){
+  if(!canSpeak){toast('この環境では音声を出せません。単語を AI Studio で言ってもらってください');return}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=S.slow?.6:.95;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('音声を出せませんでした')}
+}
+let pf='all';
+function renderPron(){
+  $('#slow').checked=!!S.slow;
+  $('#ttsNote').textContent=canSpeak?'':'この環境では「聞く」の音声が出ない場合があります';
+  $('#sents').innerHTML=SENTS.map((t,i)=>`<li><p>${esc(t)}</p><button class="say" data-say="s${i}">聞く</button></li>`).join('');
+  const ok=WORDS.filter(w=>S.pron[w[0]]).length;
+  $('#pronCount').textContent=`言えた ${ok}/${WORDS.length}`;
+  $$('[data-pf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pf===pf));
+  const list=WORDS.map((w,i)=>[w,i]).filter(([w])=>pf==='all'||!S.pron[w[0]]);
+  $('#pronTable').innerHTML=list.length?`<table class="stack"><thead><tr><th>単語</th><th>カタカナでは</th><th>強く言う所</th><th>ポイント</th><th></th><th>言えた</th></tr></thead><tbody>${list.map(([w,i])=>`<tr class="${S.pron[w[0]]?'ok':''}"><td class="w" data-l="単語">${esc(w[0])}</td><td data-l="カタカナでは">${esc(w[1])}</td><td class="nw" data-l="強く言う所">${esc(w[2])}</td><td data-l="ポイント">${esc(w[3])}</td><td data-l=""><button class="say" data-say="w${i}">聞く</button></td><td data-l="言えた"><input type="checkbox" data-pw="${i}" aria-label="${esc(w[0])} を言えた"${S.pron[w[0]]?' checked':''} style="width:22px;height:22px;accent-color:var(--blue)"></td></tr>`).join('')}</tbody></table>`:'<p class="empty">全部言えるようになりました。おつかれさま。</p>';
+  $('#pairs').innerHTML=PAIRS.map((p,i)=>`<div><button class="say" data-say="a${i}">${esc(p[0])}</button><button class="say" data-say="b${i}">${esc(p[1])}</button><span>${esc(p[2])}</span></div>`).join('');
+  fillPrompts();
+}
+$('#v-pron').addEventListener('click',e=>{
+  const b=e.target.closest('[data-say]');if(b){const k=b.dataset.say,i=+k.slice(1);speak(k[0]==='s'?SENTS[i]:k[0]==='w'?WORDS[i][0]:k[0]==='a'?PAIRS[i][0]:PAIRS[i][1]);return}
+  const f=e.target.closest('[data-pf]');if(f){pf=f.dataset.pf;renderPron()}
+});
+$('#v-pron').addEventListener('change',e=>{const t=e.target;if(t.id==='slow'){S.slow=t.checked;save();return}if(t.dataset.pw!=null){const w=WORDS[+t.dataset.pw][0];if(t.checked)S.pron[w]=true;else delete S.pron[w];save();renderPron()}});
+
 /* phrases */
 function renderPhrases(){
   const q=$('#pSearch').value.trim().toLowerCase();
@@ -578,7 +702,7 @@ $('#restoreBtn').onclick=()=>{
   const prev=clone(S);S=norm(data);save();resetTimer();renderPrompts();renderAll();restoreArm=false;$('#restoreBtn').textContent='この内容で上書きする';$('#restoreTxt').value='';toast('バックアップから戻しました',()=>{S=norm(prev);save();resetTimer();renderPrompts();renderAll()});
 };
 
-function renderAll(){renderToday();renderCard();renderPresets();if(!$('#v-log').hidden)renderLog();if(!$('#v-phrases').hidden)renderPhrases()}
+function renderAll(){renderToday();renderCard();renderPresets();if(!$('#v-pron').hidden)renderPron();if(!$('#v-log').hidden)renderLog();if(!$('#v-phrases').hidden)renderPhrases()}
 renderPrompts();renderAll();resetTimer();show(location.hash.slice(1));
 
 /* cloud sync: one private document per person, shared by their phone and PC */
